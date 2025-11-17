@@ -4,17 +4,15 @@ import sys
 import pandas as pd
 import time
 import paths
-import openpyxl
 from selenium import webdriver
-from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
-from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from webdriver_manager.chrome import ChromeDriverManager
+from webdriver_manager.chrome import ChromeDriverManager # O que permite ter o webdriver mais atualizado possível
 
+# Formatação dos logs
 log_formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger()
 logger.setLevel(logging.DEBUG)
@@ -26,13 +24,13 @@ chrome_options.add_argument("--disable-gpu")
 chrome_options.add_argument("--window-size=1920,1080")
 chrome_options.add_argument(r"--profile-directory=Default")
 chrome_options.add_experimental_option("detach", True)
-#Inicializa o navegador
-service = Service(ChromeDriverManager().install())
+
+# Inicializa o navegador
+service = Service(ChromeDriverManager().install())# Implementando o ChromeDriverManager
 driver = webdriver.Chrome(service=service, options=chrome_options)
 wait = WebDriverWait(driver, 30)
 
-logger.info("***INICIANDO ROBÔ***")
-
+# Criação do arquivo que armazena os logs 
 try:
     file_handler = logging.FileHandler("processamento.log", encoding='utf-8')
     file_handler.setLevel(logging.DEBUG)
@@ -40,19 +38,23 @@ try:
     logger.addHandler(file_handler)
 except PermissionError:
     logger.error("ERRO: Não foi possível escrever no arquivo 'processamento.log'. Verifique as permissões ou se o arquivo está aberto.")
-
 console_handler = logging.StreamHandler(sys.stdout)
 console_handler.setLevel(logging.INFO)
 console_handler.setFormatter(log_formatter)
 logger.addHandler(console_handler)
 
+# Lógica que faz com que procure o diretório onde está o script ou app(.exe)
+# Essa primeira checagem serve para caso eu queira buildar com pyinstaller a minha aplicação
+# Sem essa checagem o .exe usa como referência um caminho específico do sistema
 if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
     pasta = os.path.dirname(os.path.abspath(sys.executable))
 else:
     pasta = os.path.dirname(os.path.abspath(__file__))
-    
+
+# Pega pasta processados
 pasta_processados = os.path.join(pasta, "processados")
 
+# Gera a pasta processados no diretório onde está, caso não exista uma
 if os.path.exists(pasta_processados):
     if not os.path.isdir(pasta_processados):
         logger.error(f"Erro: O caminho '{pasta_processados}' existe, mas é um arquivo, não uma pasta.")
@@ -66,6 +68,7 @@ else:
     logger.info("Pasta 'processados' criada com sucesso.")
     
 try:
+    # Pega a planilha presente na pasta
     planilhas_encontradas = []
     
     for f in os.listdir(pasta):
@@ -85,27 +88,30 @@ try:
     
     planilha = planilhas_encontradas[0]
     logger.info(f"Arquivo encontrado! Script será executado usando: {planilha}")
-            
+    
+    # Lendo dados da planilha       
     logger.info(f"Lendo dados da planilha: {planilha}")
-    
-    df = pd.read_excel(
-        planilha,
-        sheet_name = "Sheet1",
-        header=None,
+    df = pd.read_excel(# Configurando como será pego os dados
+        planilha, # Localização planilha
+        sheet_name = "Sheet1", # Nome da aba do excel
+        header=None, # Informo que não tem cabeçalho para ser mais específico no processo abaixo
         skiprows=1,
-        usecols=range(7)
+        usecols=range(7)# Informo a quantidade de colunas que serão utilizadas
     )
-    
     logger.info(f"Dataframe carregado com {len(df)} linhas.")
     
+    # Acessando o site
     url = "https://rpachallenge.com/"
     driver.get(url)
     time.sleep(10)
     
-    driver.maximize_window()
-    time.sleep(1)
+    # Lógica principal de webscraping
     try:
+        # Clica no botão que Starta o desafio
+        botao_start = wait.until(EC.element_to_be_clickable((By.XPATH, paths.BOTAO_START)))
+        botao_start.click()
         registro = 0
+        
         # Laço da lógica principal
         for index, row in df.iterrows():
             
@@ -128,7 +134,9 @@ try:
             email = row[5]
             telefone = row[6]
             
+            # Armazena todas as informações da linha em uma lista
             dados_linha = [primeiro_nome, sobrenome, empresa, funcao, endereco, email, telefone]
+            # Checa se na lista há algum valor nulo/Nan/""(vazio) - Forma que simplifica o processo, invés de primeiro_nome or ... or ... or ... == ...| Ou qualquer outra maneira
             if any(pd.isna(x) or x == "" for x in dados_linha):
                 logger.info(f"Linha {index} com campo vazio. Pulando...")
                 
@@ -157,8 +165,9 @@ try:
             botao_enviar.click()
             
             registro += 1
+            # Log informando linha por linha
             logger.info(f"REGISTRO {registro}: {primeiro_nome} - {sobrenome} - {empresa} - {funcao} - {endereco} - {email} - {telefone}.")
-            
+               
     except Exception as e:
         logger.error(f"Problema no looping da lógica principal. Erro: {e}")
 except FileNotFoundError:
@@ -168,6 +177,7 @@ except KeyError as e:
     logger.error("Isso geralmente significa que sua planilha tem menos colunas do que o script espera.")
 except Exception as e:
     logger.exception(f"Um erro inesperado ocorreu: {e}")
+# Serve para aguardar uma interação do usuário, caso seja realizada a aplicação .exe faz com que dê para visualizar os logs e até mesmo um possível erro
 finally:
     logger.info("Processamento concluído. Pressione Enter para fechar esta janela.")
     input()
