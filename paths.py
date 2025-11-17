@@ -1,0 +1,8 @@
+PRIMEIRO_NOME = '//input[@ng-reflect-name="labelFirstName"]'
+SOBRENOME = '//input[@ng-reflect-name="labelLastName"]'
+NOME_EMPRESA = '//input[@ng-reflect-name="labelCompanyName"]'
+EMAIL = '//input[@ng-reflect-name="labelEmail"]'
+ENDERECO = '//input[@ng-reflect-name="labelAddress"]'
+NUMERO_TELEFONE = '//input[@ng-reflect-name="labelPhone"]'
+FUNCAO = '//input[@ng-reflect-name="labelRole"]'
+BOTAO_ENVIAR = '//input[@class="btn uiColorButton"]'

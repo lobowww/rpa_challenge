@@ -1,0 +1,55 @@
+2025-11-17 10:11:06,989 - INFO - A pasta 'c:\Users\felipe.santana\Desktop\Desafio\rpa_challenge\processados' não foi encontrada. Criando...
+2025-11-17 10:11:06,992 - INFO - Pasta 'processados' criada com sucesso.
+2025-11-17 10:11:06,993 - DEBUG - POST http://localhost:49974/session/d8cc5ff7425c5ad0f0cf1e0097ea9890/url {'url': 'https://rpachallenge.com/'}
+2025-11-17 10:11:10,578 - DEBUG - http://localhost:49974 "POST /session/d8cc5ff7425c5ad0f0cf1e0097ea9890/url HTTP/1.1" 200 0
+2025-11-17 10:11:10,579 - DEBUG - Remote response: status=200 | data={"value":null} | headers=HTTPHeaderDict({'Content-Length': '14', 'Content-Type': 'application/json; charset=utf-8', 'cache-control': 'no-cache'})
+2025-11-17 10:11:10,579 - DEBUG - Finished Request
+2025-11-17 10:11:20,580 - DEBUG - POST http://localhost:49974/session/d8cc5ff7425c5ad0f0cf1e0097ea9890/window/maximize {}
+2025-11-17 10:11:20,618 - DEBUG - http://localhost:49974 "POST /session/d8cc5ff7425c5ad0f0cf1e0097ea9890/window/maximize HTTP/1.1" 200 0
+2025-11-17 10:11:20,619 - DEBUG - Remote response: status=200 | data={"value":{"height":1048,"width":1936,"x":-8,"y":-8}} | headers=HTTPHeaderDict({'Content-Length': '52', 'Content-Type': 'application/json; charset=utf-8', 'cache-control': 'no-cache'})
+2025-11-17 10:11:20,619 - DEBUG - Finished Request
+2025-11-17 10:11:21,619 - DEBUG - POST http://localhost:49974/session/d8cc5ff7425c5ad0f0cf1e0097ea9890/elements {'using': 'xpath', 'value': '//input[@ng-reflect-name="labelFirstName"]'}
+2025-11-17 10:11:21,631 - DEBUG - http://localhost:49974 "POST /session/d8cc5ff7425c5ad0f0cf1e0097ea9890/elements HTTP/1.1" 200 0
+2025-11-17 10:11:21,632 - DEBUG - Remote response: status=200 | data={"value":[{"element-6066-11e4-a52e-4f735466cecf":"f.1CC2993C0CBC52FCE66F722EDB7735F8.d.D03B63BE01666731487C6200D11C780D.e.4"}]} | headers=HTTPHeaderDict({'Content-Length': '127', 'Content-Type': 'application/json; charset=utf-8', 'cache-control': 'no-cache'})
+2025-11-17 10:11:21,632 - DEBUG - Finished Request
+2025-11-17 10:11:21,632 - ERROR - Um erro inesperado ocorreu: 'list' object has no attribute 'send_keys'
+Traceback (most recent call last):
+  File "c:\Users\felipe.santana\Desktop\Desafio\rpa_challenge\Script.py", line 108, in <module>
+    campo_primeiro_nome.send_keys("Felipe Lobo")
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'list' object has no attribute 'send_keys'
+2025-11-17 10:11:21,635 - INFO - Processamento concluído. Pressione Enter para fechar esta janela.
+2025-11-17 10:14:04,160 - INFO - Pasta 'processados' já existe em: c:\Users\felipe.santana\Desktop\Desafio\rpa_challenge\processados
+2025-11-17 10:14:04,162 - DEBUG - POST http://localhost:58148/session/dc45885f49616ae3e9aa0375b4a0842c/url {'url': 'https://rpachallenge.com/'}
+2025-11-17 10:14:05,492 - DEBUG - http://localhost:58148 "POST /session/dc45885f49616ae3e9aa0375b4a0842c/url HTTP/1.1" 200 0
+2025-11-17 10:14:05,492 - DEBUG - Remote response: status=200 | data={"value":null} | headers=HTTPHeaderDict({'Content-Length': '14', 'Content-Type': 'application/json; charset=utf-8', 'cache-control': 'no-cache'})
+2025-11-17 10:14:05,492 - DEBUG - Finished Request
+2025-11-17 10:14:15,493 - DEBUG - POST http://localhost:58148/session/dc45885f49616ae3e9aa0375b4a0842c/window/maximize {}
+2025-11-17 10:14:15,549 - DEBUG - http://localhost:58148 "POST /session/dc45885f49616ae3e9aa0375b4a0842c/window/maximize HTTP/1.1" 200 0
+2025-11-17 10:14:15,549 - DEBUG - Remote response: status=200 | data={"value":{"height":1048,"width":1936,"x":-8,"y":-8}} | headers=HTTPHeaderDict({'Content-Length': '52', 'Content-Type': 'application/json; charset=utf-8', 'cache-control': 'no-cache'})
+2025-11-17 10:14:15,549 - DEBUG - Finished Request
+2025-11-17 10:14:16,550 - ERROR - Um erro inesperado ocorreu: module 'selenium.webdriver.support.expected_conditions' has no attribute 'presence_of_all_element_located'
+Traceback (most recent call last):
+  File "c:\Users\felipe.santana\Desktop\Desafio\rpa_challenge\Script.py", line 107, in <module>
+    campo_primeiro_nome = wait.until(EC.presence_of_all_element_located((By.XPATH, paths.PRIMEIRO_NOME)))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'selenium.webdriver.support.expected_conditions' has no attribute 'presence_of_all_element_located'. Did you mean: 'presence_of_all_elements_located'?
+2025-11-17 10:14:16,557 - INFO - Processamento concluído. Pressione Enter para fechar esta janela.
+2025-11-17 10:16:04,941 - INFO - Pasta 'processados' já existe em: c:\Users\felipe.santana\Desktop\Desafio\rpa_challenge\processados
+2025-11-17 10:16:04,945 - DEBUG - POST http://localhost:58878/session/23fb32643d6db5317c399235382b34ae/url {'url': 'https://rpachallenge.com/'}
+2025-11-17 10:16:06,100 - DEBUG - http://localhost:58878 "POST /session/23fb32643d6db5317c399235382b34ae/url HTTP/1.1" 200 0
+2025-11-17 10:16:06,100 - DEBUG - Remote response: status=200 | data={"value":null} | headers=HTTPHeaderDict({'Content-Length': '14', 'Content-Type': 'application/json; charset=utf-8', 'cache-control': 'no-cache'})
+2025-11-17 10:16:06,100 - DEBUG - Finished Request
+2025-11-17 10:16:16,100 - DEBUG - POST http://localhost:58878/session/23fb32643d6db5317c399235382b34ae/window/maximize {}
+2025-11-17 10:16:16,157 - DEBUG - http://localhost:58878 "POST /session/23fb32643d6db5317c399235382b34ae/window/maximize HTTP/1.1" 200 0
+2025-11-17 10:16:16,157 - DEBUG - Remote response: status=200 | data={"value":{"height":1048,"width":1936,"x":-8,"y":-8}} | headers=HTTPHeaderDict({'Content-Length': '52', 'Content-Type': 'application/json; charset=utf-8', 'cache-control': 'no-cache'})
+2025-11-17 10:16:16,157 - DEBUG - Finished Request
+2025-11-17 10:16:17,157 - DEBUG - POST http://localhost:58878/session/23fb32643d6db5317c399235382b34ae/element {'using': 'xpath', 'value': '//input[@ng-reflect-name="labelFirstName"]'}
+2025-11-17 10:16:17,184 - DEBUG - http://localhost:58878 "POST /session/23fb32643d6db5317c399235382b34ae/element HTTP/1.1" 200 0
+2025-11-17 10:16:17,184 - DEBUG - Remote response: status=200 | data={"value":{"element-6066-11e4-a52e-4f735466cecf":"f.448DF6802FF589654DC2A38F74C87C90.d.1D806553405EB449953F1DCE5F89307B.e.4"}} | headers=HTTPHeaderDict({'Content-Length': '125', 'Content-Type': 'application/json; charset=utf-8', 'cache-control': 'no-cache'})
+2025-11-17 10:16:17,184 - DEBUG - Finished Request
+2025-11-17 10:16:17,185 - DEBUG - POST http://localhost:58878/session/23fb32643d6db5317c399235382b34ae/element/f.448DF6802FF589654DC2A38F74C87C90.d.1D806553405EB449953F1DCE5F89307B.e.4/value {'text': 'Felipe Lobo', 'value': ['F', 'e', 'l', 'i', 'p', 'e', ' ', 'L', 'o', 'b', 'o']}
+2025-11-17 10:16:17,260 - DEBUG - http://localhost:58878 "POST /session/23fb32643d6db5317c399235382b34ae/element/f.448DF6802FF589654DC2A38F74C87C90.d.1D806553405EB449953F1DCE5F89307B.e.4/value HTTP/1.1" 200 0
+2025-11-17 10:16:17,260 - DEBUG - Remote response: status=200 | data={"value":null} | headers=HTTPHeaderDict({'Content-Length': '14', 'Content-Type': 'application/json; charset=utf-8', 'cache-control': 'no-cache'})
+2025-11-17 10:16:17,260 - DEBUG - Finished Request
+2025-11-17 10:16:17,260 - INFO - Processamento concluído. Pressione Enter para fechar esta janela.
