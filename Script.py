@@ -4,6 +4,7 @@ import sys
 import pandas as pd
 import time
 import paths
+import openpyxl
 from selenium import webdriver
 from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.chrome.service import Service
@@ -65,37 +66,37 @@ else:
     logger.info("Pasta 'processados' criada com sucesso.")
     
 try:
-    # planilhas_encontradas = []
+    planilhas_encontradas = []
     
-    # for f in os.listdir(pasta):
-    #     if (f.endswith('.xlsx') or f.endswith('.xls')) and not f.startswith('~'):
-    #         caminho_completo = os.path.join(pasta, f)
-    #         planilhas_encontradas.append(caminho_completo)
+    for f in os.listdir(pasta):
+        if (f.endswith('.xlsx') or f.endswith('.xls')) and not f.startswith('~'):
+            caminho_completo = os.path.join(pasta, f)
+            planilhas_encontradas.append(caminho_completo)
             
-    # if len(planilhas_encontradas) == 0:
-    #     logger.error(f"Nenhum arquivo Excel encontrado em: {pasta}")
-    #     raise FileNotFoundError(f"Nenhum arquivo Excel (.xlsx/.xls) foi encontrado na pasta {pasta}")
+    if len(planilhas_encontradas) == 0:
+        logger.error(f"Nenhum arquivo Excel encontrado em: {pasta}")
+        raise FileNotFoundError(f"Nenhum arquivo Excel (.xlsx/.xls) foi encontrado na pasta {pasta}")
     
-    # elif len(planilhas_encontradas) > 1:
-    #     logger.error(f"ERRO: Mais de um arquivo Excel foi encontrado na pasta.")
-    #     logger.error(f"Arquivos encontrados: {planilhas_encontradas}")
-    #     logger.error("Por favor, deixe apenas UM arquivo Excel na pasta para o script saber qual processar.")
-    #     raise Exception("Múltiplos arquivos Excel encontrados. O script não pode adivinhar qual processar.")
+    elif len(planilhas_encontradas) > 1:
+        logger.error(f"ERRO: Mais de um arquivo Excel foi encontrado na pasta.")
+        logger.error(f"Arquivos encontrados: {planilhas_encontradas}")
+        logger.error("Por favor, deixe apenas UM arquivo Excel na pasta para o script saber qual processar.")
+        raise Exception("Múltiplos arquivos Excel encontrados. O script não pode adivinhar qual processar.")
     
-    # planilha = planilhas_encontradas[0]
-    # logger.info(f"Arquivo encontrado! Script será executado usando: {planilha}")
+    planilha = planilhas_encontradas[0]
+    logger.info(f"Arquivo encontrado! Script será executado usando: {planilha}")
             
-    # logger.info(f"Lendo dados da planilha: {planilha}")
+    logger.info(f"Lendo dados da planilha: {planilha}")
     
-    # df = pd.read_excel(
-    #     planilha,
-    #     sheet_name = "Sheet1",
-    #     header=None,
-    #     skiprows=1,
-    #     usecols=range(7)
-    # )
+    df = pd.read_excel(
+        planilha,
+        sheet_name = "Sheet1",
+        header=None,
+        skiprows=1,
+        usecols=range(7)
+    )
     
-    #logger.info(f"Dataframe carregado com {len(df)} linhas.")
+    logger.info(f"Dataframe carregado com {len(df)} linhas.")
     
     url = "https://rpachallenge.com/"
     driver.get(url)
@@ -103,12 +104,65 @@ try:
     
     driver.maximize_window()
     time.sleep(1)
-    
-    campo_primeiro_nome = wait.until(EC.presence_of_element_located((By.XPATH, paths.PRIMEIRO_NOME)))
-    campo_primeiro_nome.send_keys("Felipe Lobo")
-    
-#except FileNotFoundError:
-    #logger.error(f"Erro: O arquivo Excel '{planilha}' não foi encontrado.")
+    try:
+        registro = 0
+        # Laço da lógica principal
+        for index, row in df.iterrows():
+            
+            # Declaração dos campos
+            campo_primeiro_nome = wait.until(EC.presence_of_element_located((By.XPATH, paths.PRIMEIRO_NOME)))
+            campo_sobrenome = wait.until(EC.presence_of_element_located((By.XPATH, paths.SOBRENOME)))
+            campo_empresa = wait.until(EC.presence_of_element_located((By.XPATH, paths.NOME_EMPRESA)))
+            campo_funcao = wait.until(EC.presence_of_element_located((By.XPATH, paths.FUNCAO)))
+            campo_endereco = wait.until(EC.presence_of_element_located((By.XPATH, paths.ENDERECO)))
+            campo_email = wait.until(EC.presence_of_element_located((By.XPATH, paths.EMAIL)))
+            campo_telefone = wait.until(EC.presence_of_element_located((By.XPATH, paths.NUMERO_TELEFONE)))
+            botao_enviar = wait.until(EC.element_to_be_clickable((By.XPATH, paths.BOTAO_ENVIAR)))
+            
+            # Tira os dados de cada linha da planilha
+            primeiro_nome = row[0]
+            sobrenome = row[1]
+            empresa = row[2]
+            funcao = row[3]
+            endereco = row[4]
+            email = row[5]
+            telefone = row[6]
+            
+            dados_linha = [primeiro_nome, sobrenome, empresa, funcao, endereco, email, telefone]
+            if any(pd.isna(x) or x == "" for x in dados_linha):
+                logger.info(f"Linha {index} com campo vazio. Pulando...")
+                
+            # Preenche os campos - Limpa cada um antes por boa prática
+            campo_primeiro_nome.clear()
+            campo_primeiro_nome.send_keys(primeiro_nome)
+            
+            campo_sobrenome.clear()
+            campo_sobrenome.send_keys(sobrenome)
+            
+            campo_empresa.clear()
+            campo_empresa.send_keys(empresa)
+            
+            campo_funcao.clear()
+            campo_funcao.send_keys(funcao)
+            
+            campo_endereco.clear()
+            campo_endereco.send_keys(endereco)
+            
+            campo_email.clear()
+            campo_email.send_keys(email)
+            
+            campo_telefone.clear()
+            campo_telefone.send_keys(telefone)
+            
+            botao_enviar.click()
+            
+            registro += 1
+            logger.info(f"REGISTRO {registro}: {primeiro_nome} - {sobrenome} - {empresa} - {funcao} - {endereco} - {email} - {telefone}.")
+            
+    except Exception as e:
+        logger.error(f"Problema no looping da lógica principal. Erro: {e}")
+except FileNotFoundError:
+    logger.error(f"Erro: O arquivo Excel '{planilha}' não foi encontrado.")
 except KeyError as e:
     logger.error(f"Erro: O índice de coluna {e} não foi encontrado.")
     logger.error("Isso geralmente significa que sua planilha tem menos colunas do que o script espera.")
