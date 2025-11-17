@@ -1,9 +1,11 @@
+# Importações
 import logging
 import os
 import sys
 import pandas as pd
 import time
 import paths
+import shutil
 from selenium import webdriver
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.chrome.options import Options
@@ -167,7 +169,14 @@ try:
             registro += 1
             # Log informando linha por linha
             logger.info(f"REGISTRO {registro}: {primeiro_nome} - {sobrenome} - {empresa} - {funcao} - {endereco} - {email} - {telefone}.")
-               
+            
+        # Move o arquivo processado para a pasta de processados    
+        try:
+            shutil.move(planilha, pasta_processados)
+            logger.info("Arquivo movido com sucesso.")
+        except Exception as e:
+            logger.error(f"Problema ao mover o arquivo para a pasta processados. Erro: {e}")  
+                
     except Exception as e:
         logger.error(f"Problema no looping da lógica principal. Erro: {e}")
 except FileNotFoundError:
