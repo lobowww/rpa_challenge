@@ -2,10 +2,29 @@ import logging
 import os
 import sys
 import pandas as pd
+import time
+from selenium import webdriver
+from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.support.ui import WebDriverWait
 
 log_formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger()
 logger.setLevel(logging.DEBUG)
+
+caminho_driver = r"C:\drive\chromedriver.exe"
+
+# Configurando o webdriver
+chrome_options = Options()
+#chrome_options.add_argument("--headless")  # Descomente se quiser rodar em segundo plano  #ativa o modo headless, que executa o Chrome
+chrome_options.add_argument("--disable-gpu")
+chrome_options.add_argument("--window-size=1920,1080")
+chrome_options.add_argument(r"--profile-directory=Default")
+chrome_options.add_experimental_option("detach", True)
+#Inicializa o navegador
+service = Service(caminho_driver)
+driver = webdriver.Chrome(service=service, options=chrome_options)
+wait = WebDriverWait(driver, 30)
 
 logger.info("***INICIANDO ROBÔ***")
 
@@ -15,7 +34,7 @@ try:
     file_handler.setFormatter(log_formatter)
     logger.addHandler(file_handler)
 except PermissionError:
-    print("ERRO: Não foi possível escrever no arquivo 'processamento.log'. Verifique as permissões ou se o arquivo está aberto.")
+    logger.error("ERRO: Não foi possível escrever no arquivo 'processamento.log'. Verifique as permissões ou se o arquivo está aberto.")
 
 console_handler = logging.StreamHandler(sys.stdout)
 console_handler.setLevel(logging.INFO)
@@ -40,34 +59,54 @@ else:
     logger.info(f"A pasta '{pasta_processados}' não foi encontrada. Criando...")
     os.makedirs(pasta_processados)
     logger.info("Pasta 'processados' criada com sucesso.")
-
-planilhas_encontradas = []
     
-for f in os.listdir(pasta):
-    if (f.endswith('.xlsx') or f.endswith('.xls')) and not f.startswith('~'):
-        caminho_completo = os.path.join(pasta, f)
-        planilhas_encontradas.append(caminho_completo)
+try:
+    planilhas_encontradas = []
+    
+    for f in os.listdir(pasta):
+        if (f.endswith('.xlsx') or f.endswith('.xls')) and not f.startswith('~'):
+            caminho_completo = os.path.join(pasta, f)
+            planilhas_encontradas.append(caminho_completo)
             
-if len(planilhas_encontradas) == 0:
-    logger.error(f"Nenhum arquivo Excel encontrado em: {pasta}")
-    raise FileNotFoundError(f"Nenhum arquivo Excel (.xlsx/.xls) foi encontrado na pasta {pasta}")
+    if len(planilhas_encontradas) == 0:
+        logger.error(f"Nenhum arquivo Excel encontrado em: {pasta}")
+        raise FileNotFoundError(f"Nenhum arquivo Excel (.xlsx/.xls) foi encontrado na pasta {pasta}")
     
-elif len(planilhas_encontradas) > 1:
-    logger.error(f"ERRO: Mais de um arquivo Excel foi encontrado na pasta.")
-    logger.error(f"Arquivos encontrados: {planilhas_encontradas}")
-    logger.error("Por favor, deixe apenas UM arquivo Excel na pasta para o script saber qual processar.")
-    raise Exception("Múltiplos arquivos Excel encontrados. O script não pode adivinhar qual processar.")
+    elif len(planilhas_encontradas) > 1:
+        logger.error(f"ERRO: Mais de um arquivo Excel foi encontrado na pasta.")
+        logger.error(f"Arquivos encontrados: {planilhas_encontradas}")
+        logger.error("Por favor, deixe apenas UM arquivo Excel na pasta para o script saber qual processar.")
+        raise Exception("Múltiplos arquivos Excel encontrados. O script não pode adivinhar qual processar.")
     
-planilha = planilhas_encontradas[0]
-logger.info(f"Arquivo encontrado! Script será executado usando: {planilha}")
+    planilha = planilhas_encontradas[0]
+    logger.info(f"Arquivo encontrado! Script será executado usando: {planilha}")
             
-logger.info(f"Lendo dados da planilha: {planilha}")
+    logger.info(f"Lendo dados da planilha: {planilha}")
     
-df = pd.read_excel(
-    planilha,
-    sheet_name = "Sheet1",
-    header=None,
-    skiprows=1,
-    usecols=range(7)
-)
+    df = pd.read_excel(
+        planilha,
+        sheet_name = "Sheet1",
+        header=None,
+        skiprows=1,
+        usecols=range(7)
+    )
     
+    logger.info(f"Dataframe carregado com {len(df)} linhas.")
+    
+    url = "https://rpachallenge.com/"
+    driver.get(url)
+    time.sleep(10)
+    
+    driver.maximize_window()
+    time.sleep(1)
+    
+except FileNotFoundError:
+    logger.error(f"Erro: O arquivo Excel '{planilha}' não foi encontrado.")
+except KeyError as e:
+    logger.error(f"Erro: O índice de coluna {e} não foi encontrado.")
+    logger.error("Isso geralmente significa que sua planilha tem menos colunas do que o script espera.")
+except Exception as e:
+    logger.exception(f"Um erro inesperado ocorreu: {e}")
+finally:
+    logger.info("Processamento concluído. Pressione Enter para fechar esta janela.")
+    input()
